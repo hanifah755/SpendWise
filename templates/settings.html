@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | SpendWise{% endblock %}
+
+{% block page_heading %}Settings{% endblock %}
+
+{% block page_subtitle %}
+Manage your account and personalise your SpendWise experience.
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .settings-container {
+        max-width: 950px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .settings-intro {
+        background: var(--primary);
+        color: white;
+        padding: 28px;
+        border-radius: 17px;
+    }
+
+    .settings-intro h2 {
+        font-size: 22px;
+        margin-bottom: 9px;
+    }
+
+    .settings-intro p {
+        color: rgba(255,255,255,0.75);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .settings-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 26px;
+    }
+
+    .settings-card-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .settings-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-light);
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    .settings-card-header h3 {
+        color: var(--text);
+        font-size: 17px;
+        margin-bottom: 5px;
+    }
+
+    .settings-card-header p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .settings-form {
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--background);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .form-group input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(145,170,145,0.15);
+    }
+
+    .form-group input:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .form-hint {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .settings-button {
+        align-self: flex-start;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 9px;
+        background: var(--primary);
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .settings-button:hover {
+        opacity: 0.85;
+        transform: translateY(-1px);
+    }
+
+    /* Appearance */
+    .appearance-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+    }
+
+    .appearance-option:first-of-type {
+        border-top: none;
+    }
+
+    .appearance-option h4 {
+        color: var(--text);
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .appearance-option p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .theme-setting-button {
+        padding: 10px 15px;
+        background: var(--background);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .theme-setting-button:hover {
+        border-color: var(--accent);
+    }
+
+    /* Account management */
+    .account-warning {
+        background: rgba(199,108,108,0.08);
+        border: 1px solid rgba(199,108,108,0.2);
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .account-warning h4 {
+        color: var(--danger);
+        font-size: 14px;
+        margin-bottom: 7px;
+    }
+
+    .account-warning p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .logout-settings {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 11px 17px;
+        background: var(--danger);
+        color: white;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    @media(max-width: 600px) {
+        .settings-card {
+            padding: 19px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .appearance-option {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="settings-container">
+
+    <!-- Introduction -->
+    <section class="settings-intro">
+        <h2>Your account, your preferences.</h2>
+        <p>
+            Keep your account information up to date and customise
+            your SpendWise experience.
+        </p>
+    </section>
+
+
+    <!-- Profile Information -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">👤</div>
+
+            <div>
+                <h3>Profile Information</h3>
+                <p>View your personal account details.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('settings') }}"
+            class="settings-form"
+        >
+
+            <input type="hidden" name="form_type" value="profile">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ current_user.full_name }}"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ current_user.email }}"
+                        disabled
+                    >
+
+                    <span class="form-hint">
+                        Email editing is not available yet.
+                    </span>
+                </div>
+
+            </div>
+
+            <button type="submit" class="settings-button">
+                Save Profile Changes
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Password -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">🔒</div>
+
+            <div>
+                <h3>Password & Security</h3>
+                <p>Keep your account secure.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('settings') }}"
+            class="settings-form"
+        >
+
+            <input type="hidden" name="form_type" value="password">
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="current_password">
+                        Current Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="current_password"
+                        name="current_password"
+                        autocomplete="current-password"
+                        placeholder="Enter your current password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+
+                    <input
+                        type="password"
+                        id="new_password"
+                        name="new_password"
+                        autocomplete="new-password"
+                        placeholder="Enter a new password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">
+                        Confirm New Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        autocomplete="new-password"
+                        placeholder="Confirm your new password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="settings-button">
+                Update Password
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Appearance -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">🎨</div>
+
+            <div>
+                <h3>Appearance</h3>
+                <p>Personalise how SpendWise looks.</p>
+            </div>
+        </div>
+
+        <div class="appearance-option">
+
+            <div>
+                <h4>Dark Mode</h4>
+                <p>Switch between light and dark appearances.</p>
+            </div>
+
+            <button
+                type="button"
+                class="theme-setting-button"
+                id="settings-theme-toggle"
+            >
+                Change Theme
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Account Management -->
+    <section class="settings-card">
+
+        <div class="settings-card-header">
+            <div class="settings-icon">⚙️</div>
+
+            <div>
+                <h3>Account Management</h3>
+                <p>Manage your SpendWise session.</p>
+            </div>
+
+        </div>
+
+        <div class="account-warning">
+
+            <h4>Log Out</h4>
+
+            <p>
+                Make sure your work is saved before logging out.
+                You can sign back in whenever you need to access
+                your financial records.
+            </p>
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="logout-settings"
+            >
+                Log Out of SpendWise
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const settingsThemeButton =
+        document.getElementById("settings-theme-toggle");
+
+    const mainThemeButton =
+        document.getElementById("theme-toggle");
+
+    if (settingsThemeButton) {
+
+        settingsThemeButton.addEventListener("click", function () {
+
+            if (mainThemeButton) {
+                mainThemeButton.click();
+            } else {
+                const isDark =
+                    document.body.classList.contains("dark-mode");
+
+                const newTheme = isDark ? "light" : "dark";
+
+                document.body.classList.toggle(
+                    "dark-mode",
+                    newTheme === "dark"
+                );
+
+                document.body.setAttribute("data-theme", newTheme);
+
+                document.documentElement.setAttribute(
+                    "data-theme",
+                    newTheme
+                );
+
+                localStorage.setItem("spendwise-theme", newTheme);
+            }
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

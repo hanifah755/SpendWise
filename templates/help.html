@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Support | SpendWise{% endblock %}
+
+{% block page_heading %}Help & Support{% endblock %}
+
+{% block page_subtitle %}
+Everything you need to know about using SpendWise.
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .help-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .help-welcome {
+        background: var(--primary);
+        color: white;
+        padding: 35px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+    }
+
+    .help-welcome h2 {
+        font-size: 25px;
+        margin-bottom: 10px;
+    }
+
+    .help-welcome p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 14px;
+        line-height: 1.7;
+        max-width: 600px;
+    }
+
+    .help-section-title {
+        color: var(--text);
+        font-size: 19px;
+        margin: 30px 0 18px;
+    }
+
+    .help-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .help-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 23px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .help-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
+    }
+
+    .help-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: var(--accent-light);
+        color: var(--primary);
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .help-card h3 {
+        color: var(--text);
+        font-size: 16px;
+        margin-bottom: 9px;
+    }
+
+    .help-card p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .faq-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .faq-item summary {
+        padding: 18px 20px;
+        cursor: pointer;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .faq-item summary::after {
+        content: "+";
+        color: var(--accent);
+        font-size: 22px;
+        font-weight: 400;
+    }
+
+    .faq-item[open] summary::after {
+        content: "−";
+    }
+
+    .faq-answer {
+        padding: 0 20px 18px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .contact-card {
+        margin-top: 28px;
+        padding: 28px;
+        background: var(--accent-light);
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .contact-card h3 {
+        color: var(--primary);
+        font-size: 19px;
+        margin-bottom: 9px;
+    }
+
+    .contact-card p {
+        color: var(--secondary);
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 18px;
+    }
+
+    .contact-button {
+        display: inline-block;
+        padding: 12px 22px;
+        background: var(--primary);
+        color: white;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .contact-button:hover {
+        opacity: 0.85;
+        transform: translateY(-2px);
+    }
+
+    .help-footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 30px;
+    }
+
+    @media (max-width: 700px) {
+        .help-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .help-welcome {
+            padding: 25px;
+        }
+
+        .help-welcome h2 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="help-container">
+
+    <!-- Welcome Section -->
+    <section class="help-welcome">
+        <h2>Welcome to SpendWise Support</h2>
+
+        <p>
+            Managing your money should feel simple. Explore the guides below
+            to learn how to use SpendWise, track your transactions, understand
+            your spending habits, and stay organised.
+        </p>
+    </section>
+
+
+    <!-- Getting Started -->
+    <h2 class="help-section-title">Getting Started</h2>
+
+    <div class="help-grid">
+
+        <div class="help-card">
+            <div class="help-icon">📊</div>
+
+            <h3>Your Dashboard</h3>
+
+            <p>
+                Your dashboard gives you an overview of your financial activity.
+                View your balance, income, expenses, and recent transactions
+                in one place.
+            </p>
+        </div>
+
+
+        <div class="help-card">
+            <div class="help-icon">💳</div>
+
+            <h3>Managing Transactions</h3>
+
+            <p>
+                Add income and expenses, select a category and currency,
+                and provide a description to keep your financial records
+                organised.
+            </p>
+        </div>
+
+
+        <div class="help-card">
+            <div class="help-icon">📈</div>
+
+            <h3>Understanding Analytics</h3>
+
+            <p>
+                Use the Analytics page to explore your income, expenses,
+                and category spending breakdowns through visual charts.
+            </p>
+        </div>
+
+
+        <div class="help-card">
+            <div class="help-icon">🎯</div>
+
+            <h3>Setting Budgets</h3>
+
+            <p>
+                Create spending limits for different categories and monitor
+                how much of each budget you have used.
+            </p>
+        </div>
+
+
+        <div class="help-card">
+            <div class="help-icon">🌱</div>
+
+            <h3>Savings Goals</h3>
+
+            <p>
+                Create savings targets, set a target amount, and track your
+                progress as you work towards your financial goals.
+            </p>
+        </div>
+
+
+        <div class="help-card">
+            <div class="help-icon">⚙️</div>
+
+            <h3>Account Settings</h3>
+
+            <p>
+                Visit Settings to manage the account information and
+                preferences supported by your SpendWise account.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Frequently Asked Questions -->
+    <h2 class="help-section-title">Frequently Asked Questions</h2>
+
+    <div class="faq-list">
+
+        <details class="faq-item">
+            <summary>How do I add a new transaction?</summary>
+
+            <div class="faq-answer">
+                Open the Transactions page and select the option to add
+                a transaction. Enter the amount, transaction type, category,
+                currency, date, and description. Submit the form to save it.
+            </div>
+        </details>
+
+
+        <details class="faq-item">
+            <summary>Can I edit or delete a transaction?</summary>
+
+            <div class="faq-answer">
+                Yes. Visit the Transactions page and find the transaction
+                you want to change. Use the Edit option to update its details
+                or the Delete option to remove it.
+            </div>
+        </details>
+
+
+        <details class="faq-item">
+            <summary>Why do I have different currency balances?</summary>
+
+            <div class="faq-answer">
+                SpendWise supports multiple currencies, including GHS, USD,
+                GBP, EUR, CAD, and NGN. Balances are displayed separately
+                because different currencies are not automatically converted
+                into one another.
+            </div>
+        </details>
+
+
+        <details class="faq-item">
+            <summary>How can I understand my spending habits?</summary>
+
+            <div class="faq-answer">
+                Visit the Analytics page to view your income, expenses,
+                and spending by category. These summaries help you understand
+                where your recorded money is going.
+            </div>
+        </details>
+
+
+        <details class="faq-item">
+            <summary>Does SpendWise automatically connect to my bank?</summary>
+
+            <div class="faq-answer">
+                No. In its current version, SpendWise relies on transactions
+                that you enter manually. It does not automatically access
+                your bank account.
+            </div>
+        </details>
+
+
+        <details class="faq-item">
+            <summary>Is my financial information private?</summary>
+
+            <div class="faq-answer">
+                SpendWise uses individual user accounts to keep each user's
+                recorded transactions associated with their account.
+                Always keep your login credentials private and use a secure
+                password.
+            </div>
+        </details>
+
+
+        <details class="faq-item">
+            <summary>How do I switch between light and dark mode?</summary>
+
+            <div class="faq-answer">
+                Select the theme button in the top navigation area to switch
+                between light mode and dark mode. Your selected theme is
+                saved in your browser.
+            </div>
+        </details>
+
+    </div>
+
+
+    <!-- Contact Support -->
+    <section class="contact-card">
+
+        <h3>Still need help?</h3>
+
+        <p>
+            If you have a question or encounter a problem while using
+            SpendWise, you can contact the project support team.
+        </p>
+
+        <a
+            href="mailto:support@spendwise.com"
+            class="contact-button"
+        >
+            Contact Support
+        </a>
+
+    </section>
+
+
+    <div class="help-footer">
+        SpendWise · Making money management simpler.
+    </div>
+
+</div>
+
+{% endblock %}

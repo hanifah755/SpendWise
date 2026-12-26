@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Error | SpendWise{% endblock %}
+
+{% block page_heading %}Something Went Wrong{% endblock %}
+
+{% block page_subtitle %}
+We couldn't complete your request.
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .error-container {
+        min-height: 65vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 15px;
+    }
+
+    .error-card {
+        width: 100%;
+        max-width: 520px;
+        padding: 45px 35px;
+        text-align: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .error-icon {
+        width: 85px;
+        height: 85px;
+        margin: 0 auto 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-light);
+        color: var(--primary);
+        border-radius: 50%;
+        font-size: 38px;
+    }
+
+    .error-code {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+    }
+
+    .error-card h2 {
+        color: var(--text);
+        font-size: 25px;
+        margin-bottom: 12px;
+    }
+
+    .error-message {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 28px;
+    }
+
+    .error-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .error-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .primary-button {
+        background: var(--primary);
+        color: white;
+    }
+
+    .primary-button:hover {
+        opacity: 0.88;
+        transform: translateY(-2px);
+    }
+
+    .secondary-button {
+        background: var(--background);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    .secondary-button:hover {
+        border-color: var(--accent);
+    }
+
+    @media (max-width: 480px) {
+        .error-card {
+            padding: 35px 22px;
+        }
+
+        .error-card h2 {
+            font-size: 21px;
+        }
+
+        .error-actions {
+            flex-direction: column;
+        }
+
+        .error-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="error-container">
+
+    <div class="error-card">
+
+        <div class="error-icon">
+            !
+        </div>
+
+        <p class="error-code">
+            {{ error_code | default('Oops!') }}
+        </p>
+
+        <h2>
+            {{ error_title | default('Something went wrong') }}
+        </h2>
+
+        <p class="error-message">
+            {{ error_message | default("We couldn't process your request right now. Please try again.") }}
+        </p>
+
+        <div class="error-actions">
+
+            <a href="{{ url_for('home') }}" class="error-button primary-button">
+                Back to Dashboard
+            </a>
+
+            <a href="javascript:history.back()" class="error-button secondary-button">
+                Go Back
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

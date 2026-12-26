@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Transaction | SpendWise{% endblock %}
+
+{% block page_heading %}Edit Transaction{% endblock %}
+
+{% block page_subtitle %}
+Update the details of your transaction.
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .edit-page {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .edit-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .edit-card h2 {
+        color: var(--text);
+        font-size: 21px;
+        margin-bottom: 8px;
+    }
+
+    .edit-description {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 28px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--background);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(145, 170, 145, 0.15);
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .action-right {
+        display: flex;
+        gap: 12px;
+    }
+
+    .save-button,
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .save-button {
+        border: none;
+        background: var(--primary);
+        color: white;
+    }
+
+    .save-button:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+    }
+
+    .cancel-button {
+        background: var(--background);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    .cancel-button:hover {
+        border-color: var(--accent);
+    }
+
+    .back-link {
+        color: var(--secondary);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .back-link:hover {
+        color: var(--accent);
+    }
+
+    @media (max-width: 650px) {
+        .edit-card {
+            padding: 20px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-right {
+            width: 100%;
+        }
+
+        .save-button,
+        .cancel-button {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="edit-page">
+
+    <div class="edit-card">
+
+        <h2>Transaction Details</h2>
+
+        <p class="edit-description">
+            Make changes to your transaction below. Your updated information
+            will be saved to your account.
+        </p>
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <!-- Transaction Type -->
+                <div class="form-group">
+                    <label for="transaction_type">Transaction Type</label>
+
+                    <select
+                        id="transaction_type"
+                        name="transaction_type"
+                        required
+                    >
+                        <option
+                            value="income"
+                            {% if transaction.transaction_type == 'income' %}selected{% endif %}
+                        >
+                            Income
+                        </option>
+
+                        <option
+                            value="expense"
+                            {% if transaction.transaction_type == 'expense' %}selected{% endif %}
+                        >
+                            Expense
+                        </option>
+                    </select>
+                </div>
+
+
+                <!-- Amount -->
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        step="0.01"
+                        min="0.01"
+                        value="{{ transaction.amount }}"
+                        placeholder="Enter amount"
+                        required
+                    >
+                </div>
+
+
+                <!-- Currency -->
+                <div class="form-group">
+                    <label for="currency">Currency</label>
+
+                    <select id="currency" name="currency" required>
+                        {% for currency_code in ['GHS', 'USD', 'GBP', 'EUR', 'CAD', 'NGN'] %}
+                            <option
+                                value="{{ currency_code }}"
+                                {% if transaction.currency == currency_code %}selected{% endif %}
+                            >
+                                {{ currency_code }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- Category -->
+                <div class="form-group">
+                    <label for="category">Category</label>
+
+                    <select id="category" name="category" required>
+                        {% for category_name in [
+                            'Salary',
+                            'Business',
+                            'Food',
+                            'Groceries',
+                            'Housing',
+                            'Transportation',
+                            'Healthcare',
+                            'Education',
+                            'Entertainment',
+                            'Shopping',
+                            'Utilities',
+                            'Other'
+                        ] %}
+                            <option
+                                value="{{ category_name }}"
+                                {% if transaction.category == category_name %}selected{% endif %}
+                            >
+                                {{ category_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <!-- Date -->
+                <div class="form-group full-width">
+                    <label for="transaction_date">Transaction Date</label>
+
+                    <input
+                        type="date"
+                        id="transaction_date"
+                        name="transaction_date"
+                        value="{{ transaction.transaction_date }}"
+                        required
+                    >
+                </div>
+
+
+                <!-- Description -->
+                <div class="form-group full-width">
+                    <label for="description">Description</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Add a short description..."
+                    >{{ transaction.description or '' }}</textarea>
+                </div>
+
+            </div>
+
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+
+                <a href="{{ url_for('transactions') }}" class="back-link">
+                    ← Back to Transactions
+                </a>
+
+                <div class="action-right">
+
+                    <a
+                        href="{{ url_for('transactions') }}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="save-button">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

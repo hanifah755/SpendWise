@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SpendWise{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h2 class="logo">
+                SpendWise<span>.</span>
+            </h2>
+
+            <nav>
+
+                <a href="{{ url_for('home') }}"
+                   class="{% if request.endpoint == 'home' %}active{% endif %}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('transactions') }}"
+                   class="{% if request.endpoint in ['transactions', 'edit_transaction'] %}active{% endif %}">
+                    Transactions
+                </a>
+                <a href="{{ url_for('smarttrack') }}">
+    <span>✦</span>
+    SmartTrack
+</a>
+                <a href="{{ url_for('analytics') }}"
+                   class="{% if request.endpoint == 'analytics' %}active{% endif %}">
+                    Analytics
+                </a>
+
+                <a href="{{ url_for('budgets') }}"
+                   class="{% if request.endpoint == 'budgets' %}active{% endif %}">
+                    Budgets
+                </a>
+
+                <a href="{{ url_for('savings_goals') }}"
+                   class="{% if request.endpoint == 'savings_goals' %}active{% endif %}">
+                    Savings Goals
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <a href="{{ url_for('settings') }}"
+                   class="{% if request.endpoint == 'settings' %}active{% endif %}">
+                    Settings
+                </a>
+
+                <a href="{{ url_for('help') }}"
+                   class="{% if request.endpoint == 'help' %}active{% endif %}">
+                    Help & Support
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div>
+                    <h1>
+                        {% block page_heading %}
+                            Welcome, {{ current_user.full_name.split()[0] }}!
+                        {% endblock %}
+                    </h1>
+
+                    <p>
+                        {% block page_subtitle %}
+                            Here's what's happening with your money.
+                        {% endblock %}
+                    </p>
+                </div>
+
+
+                <div class="profile-actions">
+
+                    <span>{{ current_user.full_name }}</span>
+
+                    <button
+                        type="button"
+                        id="theme-toggle"
+                        class="theme-toggle">
+                        ☾ Dark mode
+                    </button>
+
+                    <a href="{{ url_for('logout') }}"
+                       class="logout-button">
+                        Log Out
+                    </a>
+
+                </div>
+
+            </header>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- PAGE CONTENT -->
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

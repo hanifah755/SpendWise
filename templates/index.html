@@ -1,0 +1,487 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}SpendWise | Dashboard{% endblock %}
+
+{% block page_heading %}
+Welcome, {{ current_user.full_name.split()[0] }}!
+{% endblock %}
+
+{% block page_subtitle %}
+Here's what's happening with your money.
+{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.dashboard-balance {
+    background: var(--primary);
+    color: white;
+    padding: 32px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+}
+
+.dashboard-balance p { color: #c4d0ce; }
+
+.dashboard-balance h2 {
+    font-size: 34px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-balance span {
+    color: #b8c9bf;
+    font-size: 12px;
+}
+
+.balance-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    margin-top: 12px;
+}
+
+.dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.dashboard-card p {
+    color: var(--secondary);
+    margin-bottom: 12px;
+}
+
+.dashboard-card h2 {
+    color: var(--primary);
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(250px, 0.7fr);
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+.dashboard-panel,
+.recent-transactions {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.dashboard-panel h2,
+.recent-header h2 {
+    color: var(--primary);
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.dashboard-chart {
+    height: 270px;
+    position: relative;
+}
+
+.quick-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quick-action {
+    display: block;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.quick-action:hover {
+    background: var(--accent-light);
+}
+
+.insights-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid #91aa91;
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+}
+
+.insights-panel h2 {
+    color: var(--primary);
+    margin-bottom: 16px;
+    font-size: 17px;
+}
+
+.insight-item {
+    padding: 13px 15px;
+    background: var(--background);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    color: var(--secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.insight-item:last-child { margin-bottom: 0; }
+
+.recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.view-all {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.view-all:hover { color: var(--accent); }
+
+.empty-dashboard {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--secondary);
+}
+
+.empty-dashboard a {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+@media(max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .dashboard-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media(max-width: 600px) {
+    .dashboard-summary { grid-template-columns: 1fr; }
+    .dashboard-balance { padding: 24px; }
+    .dashboard-balance h2 { font-size: 27px; }
+    .dashboard-panel,
+    .recent-transactions { padding: 18px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- TOTAL BALANCE -->
+
+<section class="dashboard-balance">
+    <p>Total Balance</p>
+
+    <div class="balance-list">
+        {% for currency, total in balance_by_currency.items() %}
+            <h2>{{ currency }} {{ "%.2f"|format(total) }}</h2>
+        {% else %}
+            <h2>{{ current_user.currency }} 0.00</h2>
+        {% endfor %}
+    </div>
+
+    <span>Your finances at a glance.</span>
+</section>
+
+
+<!-- MONTHLY FINANCIAL SUMMARY -->
+
+<section class="dashboard-summary">
+
+    <div class="dashboard-card">
+        <p>This Month's Income</p>
+        <h2>{{ currency }} {{ "%.2f"|format(monthly_income) }}</h2>
+        <span>Money received this month</span>
+    </div>
+
+    <div class="dashboard-card">
+        <p>This Month's Expenses</p>
+        <h2>{{ currency }} {{ "%.2f"|format(monthly_expenses) }}</h2>
+        <span>Money spent this month</span>
+    </div>
+
+    <div class="dashboard-card">
+        <p>Monthly Balance</p>
+        <h2>{{ currency }} {{ "%.2f"|format(monthly_balance) }}</h2>
+        <span>Income minus expenses</span>
+    </div>
+
+</section>
+
+
+<!-- ADDITIONAL FINANCIAL SUMMARY -->
+
+<section class="dashboard-summary">
+
+    <div class="dashboard-card">
+        <p>All-Time Income</p>
+
+        {% for item_currency, total in income_by_currency.items() %}
+            <h2>{{ item_currency }} {{ "%.2f"|format(total) }}</h2>
+        {% else %}
+            <h2>0.00</h2>
+        {% endfor %}
+
+        <span>Total recorded income</span>
+    </div>
+
+    <div class="dashboard-card">
+        <p>All-Time Expenses</p>
+
+        {% for item_currency, total in expenses_by_currency.items() %}
+            <h2>{{ item_currency }} {{ "%.2f"|format(total) }}</h2>
+        {% else %}
+            <h2>0.00</h2>
+        {% endfor %}
+
+        <span>Total recorded expenses</span>
+    </div>
+
+    <div class="dashboard-card">
+        <p>Savings Goals</p>
+        <h2>{{ savings_goal_count }}</h2>
+        <span>Active savings goals</span>
+    </div>
+
+</section>
+
+
+<!-- SMART INSIGHTS -->
+
+<section class="insights-panel">
+
+    <h2>✦ Smart Spending Insights</h2>
+
+    {% for insight in insights %}
+        <div class="insight-item">
+            {{ insight }}
+        </div>
+    {% else %}
+        <div class="insight-item">
+            Add transactions to receive spending insights.
+        </div>
+    {% endfor %}
+
+</section>
+
+
+<!-- CHART AND QUICK ACTIONS -->
+
+<section class="dashboard-grid">
+
+    <div class="dashboard-panel">
+        <h2>Income vs Expenses</h2>
+
+        <div class="dashboard-chart">
+            <canvas id="dashboardChart"></canvas>
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <h2>Quick Actions</h2>
+
+        <div class="quick-actions">
+
+            <a href="{{ url_for('transactions') }}" class="quick-action">
+                + Add Transaction
+            </a>
+
+            <a href="{{ url_for('analytics') }}" class="quick-action">
+                View Analytics →
+            </a>
+
+            <a href="{{ url_for('budgets') }}" class="quick-action">
+                Manage Budgets →
+            </a>
+
+            <a href="{{ url_for('savings_goals') }}" class="quick-action">
+                Savings Goals →
+            </a>
+
+            <a href="{{ url_for('smarttrack') }}" class="quick-action">
+                SmartTrack →
+            </a>
+
+        </div>
+    </div>
+
+</section>
+
+
+<!-- RECENT TRANSACTIONS -->
+
+<section class="recent-transactions">
+
+    <div class="recent-header">
+        <h2>Recent Transactions</h2>
+
+        <a href="{{ url_for('transactions') }}" class="view-all">
+            View All →
+        </a>
+    </div>
+
+    {% if recent_transactions %}
+
+        <div class="table-container">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in recent_transactions %}
+                        <tr>
+                            <td>{{ transaction.transaction_date }}</td>
+
+                            <td>
+                                {{ transaction.description or "No description" }}
+                            </td>
+
+                            <td>{{ transaction.category }}</td>
+
+                            <td>{{ transaction.transaction_type|title }}</td>
+
+                            <td>
+                                {{ transaction.currency }}
+                                {{ "%.2f"|format(transaction.amount) }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="empty-dashboard">
+            <h3>No transactions yet</h3>
+            <p>Your recent transactions will appear here.</p>
+
+            <a href="{{ url_for('transactions') }}">
+                Add your first transaction →
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- CHART DATA -->
+
+<div id="dashboard-chart-data"
+     data-income='{{ income_by_currency|tojson }}'
+     data-expenses='{{ expenses_by_currency|tojson }}'>
+</div>
+
+
+<!-- CHART SCRIPT -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chartData = document.getElementById("dashboard-chart-data");
+    const chartElement = document.getElementById("dashboardChart");
+
+    if (!chartData || !chartElement || typeof Chart === "undefined") {
+        return;
+    }
+
+    const incomeData = JSON.parse(chartData.dataset.income);
+    const expenseData = JSON.parse(chartData.dataset.expenses);
+
+    // Keep currencies separate instead of combining unlike currencies.
+    const currency = {{ currency|tojson }};
+
+    const income = Number(incomeData[currency] || 0);
+    const expenses = Number(expenseData[currency] || 0);
+
+    new Chart(chartElement, {
+        type: "bar",
+
+        data: {
+            labels: ["{{ currency }}"],
+
+            datasets: [
+                {
+                    label: "Income",
+                    data: [income],
+                    backgroundColor: "#91aa91",
+                    borderRadius: 7
+                },
+                {
+                    label: "Expenses",
+                    data: [expenses],
+                    backgroundColor: "#d49a91",
+                    borderRadius: 7
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}
+```

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SpendWise | Welcome{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* AUTHENTICATION LAYOUT */
+
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            background: var(--background);
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .auth-brand a {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        .auth-brand span {
+            color: var(--accent);
+        }
+
+        .auth-card {
+            background: var(--surface);
+            padding: 38px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .auth-card h1 {
+            color: var(--primary);
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            color: var(--secondary);
+            margin-bottom: 28px;
+        }
+
+        .auth-card .form-group {
+            margin-bottom: 19px;
+        }
+
+        .auth-card input,
+        .auth-card select {
+            margin-top: 6px;
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 10px;
+            background: #172b3a;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .auth-submit:hover {
+            background: #91aa91;
+            color: #172b3a;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 23px;
+            color: var(--secondary);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .auth-footer a:hover {
+            color: var(--accent);
+        }
+
+        .auth-theme {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .auth-theme button {
+            padding: 9px 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .auth-flash {
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            background: var(--accent-light);
+            color: var(--text);
+        }
+
+        .auth-flash.error {
+            background: #f8e8e8;
+            color: #a34d4d;
+        }
+
+        .auth-flash.success {
+            background: #e9f0e7;
+            color: #405e45;
+        }
+
+        @media (max-width: 500px) {
+            .auth-card {
+                padding: 27px 20px;
+            }
+
+            .auth-brand a {
+                font-size: 26px;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+
+</head>
+
+<body>
+
+    <div class="auth-page">
+
+        <div class="auth-wrapper">
+
+            <!-- BRAND -->
+            <div class="auth-brand">
+                <a href="{{ url_for('home') if current_user.is_authenticated else '#' }}">
+                    SpendWise<span>.</span>
+                </a>
+            </div>
+
+            <!-- THEME BUTTON -->
+            <div class="auth-theme">
+                <button type="button" id="theme-toggle" class="theme-toggle">
+                    ☾ Dark mode
+                </button>
+            </div>
+
+            <!-- AUTHENTICATION CARD -->
+            <div class="auth-card">
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+
+                    {% if messages %}
+
+                        {% for category, message in messages %}
+
+                            <div class="auth-flash {{ category }}">
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% endif %}
+
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="auth-footer">
+                <p>Spend smarter. Live better.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

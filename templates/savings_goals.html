@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+
+{% block title %}Savings Goals | SpendWise{% endblock %}
+
+{% block page_heading %}Savings Goals{% endblock %}
+
+{% block page_subtitle %}
+Set targets, track your progress, and celebrate your milestones.
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .savings-container {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .savings-welcome {
+        background: var(--primary);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+    }
+
+    .savings-welcome h2 {
+        font-size: 23px;
+        margin-bottom: 10px;
+    }
+
+    .savings-welcome p {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* Summary cards */
+    .savings-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .summary-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 22px;
+    }
+
+    .summary-card p {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .summary-card h2 {
+        color: var(--text);
+        font-size: 23px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Main sections */
+    .savings-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 25px;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .section-heading h2 {
+        color: var(--text);
+        font-size: 18px;
+    }
+
+    /* Create goal form */
+    .goal-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--background);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(145, 170, 145, 0.15);
+    }
+
+    .create-button {
+        grid-column: 1 / -1;
+        padding: 13px 20px;
+        border: none;
+        border-radius: 9px;
+        background: var(--primary);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .create-button:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+    }
+
+    /* Goal cards */
+    .goals-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .goal-card {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+    }
+
+    .goal-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .goal-top h3 {
+        color: var(--text);
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    .goal-date {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .goal-status {
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: var(--accent-light);
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .goal-amounts {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .goal-amounts strong {
+        color: var(--text);
+        font-size: 15px;
+    }
+
+    .goal-amounts span {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 9px;
+        background: var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 12px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 20px;
+        transition: width 0.3s ease;
+    }
+
+    .goal-progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 800px) {
+        .savings-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .goals-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .savings-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .goal-form {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width,
+        .create-button {
+            grid-column: auto;
+        }
+
+        .savings-section {
+            padding: 18px;
+        }
+
+        .savings-welcome {
+            padding: 23px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="savings-container">
+
+    <!-- Welcome -->
+    <section class="savings-welcome">
+        <h2>Your goals, your progress.</h2>
+
+        <p>
+            Every savings journey starts with a goal. Create one,
+            keep track of your progress, and work towards what matters
+            to you.
+        </p>
+    </section>
+
+
+    <!-- Summary -->
+    <section class="savings-summary">
+
+        <div class="summary-card">
+            <p>Total Savings</p>
+            <h2>
+                {{ currency | default('GHS') }}
+                {{ "%.2f"|format(total_saved | default(0)) }}
+            </h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Total Goal Amount</p>
+            <h2>
+                {{ currency | default('GHS') }}
+                {{ "%.2f"|format(total_target | default(0)) }}
+            </h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Active Goals</p>
+            <h2>{{ goals | default([]) | length }}</h2>
+        </div>
+
+    </section>
+
+
+    <!-- Create Goal -->
+    <section class="savings-section">
+
+        <div class="section-heading">
+            <h2>Create a Savings Goal</h2>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('savings_goals') }}"
+              class="goal-form">
+
+            <div class="form-group">
+                <label for="goal_name">Goal Name</label>
+
+                <input
+                    type="text"
+                    id="goal_name"
+                    name="goal_name"
+                    placeholder="e.g. New Laptop"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="target_amount">Target Amount</label>
+
+                <input
+                    type="number"
+                    id="target_amount"
+                    name="target_amount"
+                    placeholder="Enter target amount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="currency">Currency</label>
+
+                <select id="currency" name="currency" required>
+                    <option value="GHS">GHS</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CAD">CAD</option>
+                    <option value="NGN">NGN</option>
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="target_date">Target Date</label>
+
+                <input
+                    type="date"
+                    id="target_date"
+                    name="target_date"
+                    required
+                >
+            </div>
+
+
+            <button type="submit" class="create-button">
+                + Create Savings Goal
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Existing Goals -->
+    <section class="savings-section">
+
+        <div class="section-heading">
+            <h2>Your Savings Goals</h2>
+        </div>
+
+
+        {% if goals %}
+
+        <div class="goals-grid">
+
+            {% for goal in goals %}
+
+            {% set progress = (
+                (goal.current_amount / goal.target_amount * 100)
+                if goal.target_amount > 0 else 0
+            ) %}
+
+            <div class="goal-card">
+
+                <div class="goal-top">
+
+                    <div>
+                        <h3>{{ goal.goal_name }}</h3>
+
+                        <p class="goal-date">
+                            Target date: {{ goal.target_date }}
+                        </p>
+                    </div>
+
+                    <span class="goal-status">
+                        {% if progress >= 100 %}
+                            Completed
+                        {% else %}
+                            In Progress
+                        {% endif %}
+                    </span>
+
+                </div>
+
+
+                <div class="goal-amounts">
+
+                    <strong>
+                        {{ goal.currency }}
+                        {{ "%.2f"|format(goal.current_amount) }}
+                    </strong>
+
+                    <span>
+                        of {{ goal.currency }}
+                        {{ "%.2f"|format(goal.target_amount) }}
+                    </span>
+
+                </div>
+
+
+                <div class="progress-track">
+
+                    <div
+                        class="progress-fill"
+                        style="width: {{ [progress, 100] | min }}%;"
+                    ></div>
+
+                </div>
+
+
+                <div class="goal-progress-text">
+
+                    <span>Progress</span>
+
+                    <strong>
+                        {{ "%.1f"|format(progress) }}%
+                    </strong>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <p>You haven't created any savings goals yet.</p>
+
+            <p>
+                Start by creating your first goal using the form above.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
